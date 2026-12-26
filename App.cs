@@ -24,6 +24,7 @@ public class AccountPage : ContentPage
 	readonly LocalServer server;
 	readonly TaskCompletionSource<string> accountCookieSource = new();
 	TaskCompletionSource pageLoadedSource = new();
+	string newCookie = "";
 
 	public AccountPage(string reproCase)
 	{
@@ -50,13 +51,17 @@ public class AccountPage : ContentPage
 		await WaitForPage();
 
 		// For example, the app got a new token while the user was reading the page
-		cookies.Add(new Cookie("token", "fresh", "/", "127.0.0.1"));
-		ReproLog.Write($"case={reproCase} ADDED token=fresh");
+		var name = reproCase is "changed" ? "app" : "token";
+		cookies.Add(new Cookie(name, "fresh", "/", "127.0.0.1"));
+		newCookie = $"{name}=fresh";
+		ReproLog.Write($"case={reproCase} ADDED {newCookie}");
 
 		switch (reproCase)
 		{
 			// The bug: the user follows a link
 			case "link":
+			// The same with a new value for a cookie that the page already has
+			case "changed":
 				await TapLink();
 				break;
 			// The control: the app navigates
@@ -109,13 +114,13 @@ public class AccountPage : ContentPage
 		// The handler removes the cookie after the page has loaded
 		await Task.Delay(TimeSpan.FromSeconds(3));
 
-		var wasSent = cookie.Split("; ").Contains("token=fresh", StringComparer.Ordinal);
+		var wasSent = cookie.Split("; ").Contains(newCookie, StringComparer.Ordinal);
 
-		var isInContainer = cookies.GetCookies(new Uri(server.Url))["token"] is not null;
+		var isInContainer = cookies.GetCookies(new Uri(server.Url)).Any(x => $"{x.Name}={x.Value}" == newCookie);
 		ReproLog.Write($"case={reproCase} DONE sent={ToYesNo(wasSent)} inContainer={ToYesNo(isInContainer)}");
 
 		result.Text = wasSent && isInContainer
-			? "OK: the new cookie was sent and is still in WebView.Cookies."
+			? "OK: the new cookie value was sent and is still in WebView.Cookies."
 			: $"BUG: the new cookie was sent: {ToYesNo(wasSent)}. It is still in WebView.Cookies: {ToYesNo(isInContainer)}.";
 		result.Text += $"\nCookie header: {(cookie.Length > 0 ? cookie : "(none)")}";
 	}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every case on a new simulator: following a link loses the new cookie, the other cases send and keep it
+# Runs every case on a new simulator: following a link loses the new cookie or value, the other cases send and keep it
 set -u -o pipefail
 
 bundle="com.example.latecookierepro"
@@ -14,7 +14,7 @@ trap 'xcrun simctl shutdown "$device"; xcrun simctl delete "$device"' EXIT
 xcrun simctl bootstatus "$device" -b
 
 failed=0
-for case in link source workaround; do
+for case in link changed source workaround; do
     log="results/ios-$case.log"
     # Every case starts without stored cookies
     xcrun simctl uninstall "$device" "$bundle" > /dev/null 2>&1
@@ -32,7 +32,7 @@ for case in link source workaround; do
     echo "--- $case"
     grep -a "COOKIEREPRO" "$log"
     expected="sent=yes inContainer=yes"
-    [ "$case" != link ] || expected="sent=no inContainer=no"
+    [[ $case != link && $case != changed ]] || expected="sent=no inContainer=no"
     actual=$(grep -a -o "case=$case DONE sent=[a-z]* inContainer=[a-z]*" "$log" | head -1 | sed "s/.* DONE //")
     echo "RESULT ios case=$case ${actual:-unknown}, expected $expected" | tee -a results/ios-results.txt
     [ "$actual" = "$expected" ] || failed=1

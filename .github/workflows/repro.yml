@@ -27,6 +27,7 @@ jobs:
       matrix:
         include:
           - { leg: clean, case: link }
+          - { leg: clean, case: changed }
           - { leg: control, case: source }
           - { leg: workaround, case: workaround }
     steps:

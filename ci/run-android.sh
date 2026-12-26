@@ -30,7 +30,7 @@ adb exec-out screencap -p > "results/android-$case.png"
 grep -a "COOKIEREPRO\|AndroidRuntime" "$log"
 
 grep -aq "case=$case DONE sent=yes inContainer=yes" "$log" &&
-    grep -a "case=$case REQUEST GET /account " "$log" | grep -q "token=fresh" || {
+    grep -a "case=$case REQUEST GET /account " "$log" | grep -q "=fresh" || {
     echo "NOT AS EXPECTED: expected the new cookie to be sent and kept"
     exit 1
 }

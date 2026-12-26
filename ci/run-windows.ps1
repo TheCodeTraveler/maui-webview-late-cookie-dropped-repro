@@ -6,6 +6,7 @@ $exe = (Get-ChildItem -Recurse -Filter Repro.exe bin/Release | Select-Object -Fi
 # Following a link loses the new cookie, the other cases send and keep it
 $expected = [ordered]@{
 	'link' = 'sent=no inContainer=no'
+	'changed' = 'sent=no inContainer=no'
 	'source' = 'sent=yes inContainer=yes'
 	'workaround' = 'sent=yes inContainer=yes'
 }
