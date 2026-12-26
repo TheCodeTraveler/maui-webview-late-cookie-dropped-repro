@@ -24,11 +24,11 @@ The app loads a page, adds a cookie and follows a link on its own. The app shows
 
 | Case | After the page loaded | Android | iOS | Windows |
 | --- | --- | --- | --- | --- |
-| `link` | Adds a cookie, the user follows a link | Sent and kept | **Dropped** | <WINDOWS: from CI> |
-| `changed` | Gives an existing cookie a new value, the user follows a link | Sent and kept | **Old value sent and restored** | <WINDOWS: from CI> |
-| `source` | Adds a cookie, the app changes `Source` (control) | Sent and kept | Sent and kept | <WINDOWS: from CI> |
-| `workaround` | Adds a cookie, sets `Source` to the same page again, the user follows a link | Sent and kept | Sent and kept | <WINDOWS: from CI> |
+| `link` | Adds a cookie, the user follows a link | Sent and kept | **Dropped** | see CI |
+| `changed` | Gives an existing cookie a new value, the user follows a link | Sent and kept | **Old value sent and restored** | see CI |
+| `source` | Adds a cookie, the app changes `Source` (control) | Sent and kept | Sent and kept | see CI |
+| `workaround` | Adds a cookie, sets `Source` to the same page again, the user follows a link | Sent and kept | Sent and kept | see CI |
 
 Versions: .NET SDK 11.0.100, workload set 11.0.100.1, Microsoft.Maui.Controls 11.0.20. Android API 36.1 emulator, iOS 27.2 simulator.
 
-<CI_RUN_URL>
+https://github.com/TheCodeTraveler/maui-webview-late-cookie-dropped-repro/actions
